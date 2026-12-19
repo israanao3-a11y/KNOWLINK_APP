@@ -1,0 +1,99 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Administration — KNOWLINK{% endblock %}
+{% block page_title %}Tableau de bord Administrateur{% endblock %}
+
+{% block content %}
+<div class="grid-4" style="margin-bottom:1.5rem;">
+  <div class="card kpi-card">
+    <div>
+      <div class="kpi-value">{{ stats.total_users }}</div>
+      <div class="kpi-label">Utilisateurs totaux</div>
+    </div>
+    <div class="kpi-icon"><i data-lucide="users"></i></div>
+  </div>
+  <div class="card kpi-card">
+    <div>
+      <div class="kpi-value">{{ stats.total_etudiants }} / {{ stats.total_mentors }}</div>
+      <div class="kpi-label">Étudiants / Mentors</div>
+    </div>
+    <div class="kpi-icon"><i data-lucide="graduation-cap"></i></div>
+  </div>
+  <div class="card kpi-card">
+    <div>
+      <div class="kpi-value">{{ stats.total_sessions }}</div>
+      <div class="kpi-label">Sessions ({{ stats.sessions_terminees }} terminées)</div>
+    </div>
+    <div class="kpi-icon"><i data-lucide="calendar"></i></div>
+  </div>
+  <div class="card kpi-card">
+    <div>
+      <div class="kpi-value">{{ stats.validations_attente }}</div>
+      <div class="kpi-label">Validations en attente</div>
+    </div>
+    <div class="kpi-icon"><i data-lucide="shield-alert"></i></div>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:1.5rem;">
+  <div class="card" style="height:280px;">
+    <h3 style="margin-bottom:1rem;">Répartition de la Plateforme</h3>
+    <canvas id="adminOverviewChart"></canvas>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h3>Compétences à valider</h3>
+      <a href="{{ url_for('admin.validate_competencies') }}" style="font-size:0.85rem;color:var(--violet-600);font-weight:600;">Tout gérer</a>
+    </div>
+    {% if pending_comps %}
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        {% for cm in pending_comps %}
+          <div style="padding:0.85rem;border-radius:10px;background:var(--slate-50);display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <strong>{{ cm.competence.nom }}</strong> ({{ cm.niveau }})
+              <div style="font-size:0.8rem;color:var(--slate-500);">{{ cm.utilisateur.nom }}</div>
+            </div>
+            <a href="{{ url_for('admin.validate_competencies') }}" class="btn btn-primary btn-sm">Examiner</a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--slate-500);">Aucune compétence en attente de validation.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin-bottom:1rem;">Activités Récentes de Modération</h3>
+  {% if recent_logs %}
+    <div style="display:flex;flex-direction:column;gap:0.6rem;">
+      {% for log in recent_logs %}
+        <div style="padding:0.75rem;border:1px solid var(--slate-100);border-radius:10px;font-size:0.88rem;">
+          <strong>{{ log.motif }}</strong> — {{ log.contenu_extrait }}
+          <span style="color:var(--slate-400);font-size:0.78rem;margin-left:0.5rem;">{{ log.created_at.strftime('%d/%m/%Y %H:%M') }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="color:var(--slate-500);">Aucune action de modération enregistrée.</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+const aCtx = document.getElementById('adminOverviewChart');
+if (aCtx) {
+  new Chart(aCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Étudiants', 'Mentors', 'Parcours', 'Transmissions', 'Sessions'],
+      datasets: [{
+        data: [{{ stats.total_etudiants }}, {{ stats.total_mentors }}, {{ stats.total_parcours }}, {{ stats.total_transmissions }}, {{ stats.total_sessions }}],
+        backgroundColor: ['#0f172a', '#6d28d9', '#8b5cf6', '#10b981', '#f59e0b']
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+}
+</script>
+{% endblock %}

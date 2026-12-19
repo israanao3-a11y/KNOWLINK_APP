@@ -1,0 +1,41 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Mes Sessions — KNOWLINK{% endblock %}
+{% block page_title %}Mes Sessions de Mentorat{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h3 style="margin-bottom:1rem;">Historique et Sessions Planifiées</h3>
+  {% if sessions_list %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Date & Heure</th>
+            <th>Mentor</th>
+            <th>Compétence</th>
+            <th>Type</th>
+            <th>Durée</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in sessions_list %}
+          <tr>
+            <td><strong>{{ s.date_heure.strftime('%d/%m/%Y %H:%M') }}</strong></td>
+            <td>{{ s.transmission.mentor.nom }}</td>
+            <td>{{ s.transmission.competence.nom }}</td>
+            <td><span class="badge badge-navy">{{ s.type_session }}</span></td>
+            <td>{{ s.duree_min }} min</td>
+            <td>
+              <span class="badge {{ 'badge-success' if s.statut == 'TERMINE' else ('badge-violet' if s.statut == 'EN_COURS' else 'badge-warning') }}">{{ s.statut }}</span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color:var(--slate-500);">Aucune session planifiée pour le moment.</p>
+  {% endif %}
+</div>
+{% endblock %}

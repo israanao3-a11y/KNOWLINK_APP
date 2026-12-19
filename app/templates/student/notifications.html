@@ -1,0 +1,41 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Notifications — KNOWLINK{% endblock %}
+{% block page_title %}Centre de Notifications{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
+    <h3>Vos Notifications ({{ notifications|length }})</h3>
+    <form method="post" action="{{ url_for('student.notifications') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="tout_lire">
+      <button type="submit" class="btn btn-outline btn-sm">Tout marquer comme lu</button>
+    </form>
+  </div>
+
+  {% if notifications %}
+    <div style="display:flex;flex-direction:column;gap:0.75rem;">
+      {% for n in notifications %}
+        <div style="padding:1rem;border-radius:12px;border:1px solid var(--slate-100);background:{{ '#f5f3ff' if not n.lue else '#fff' }};display:flex;justify-content:space-between;align-items:center;gap:1rem;">
+          <div>
+            <div style="font-weight:{{ '600' if not n.lue else '400' }};">{{ n.message }}</div>
+            <div style="font-size:0.78rem;color:var(--slate-400);margin-top:0.2rem;">{{ n.date_creation.strftime('%d/%m/%Y à %H:%M') }}</div>
+          </div>
+          {% if not n.lue %}
+            <form method="post" action="{{ url_for('student.notifications') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="lire_une">
+              <input type="hidden" name="notification_id" value="{{ n.id }}">
+              <button type="submit" class="btn btn-primary btn-sm">Marquer lue</button>
+            </form>
+          {% else %}
+            <span class="badge badge-navy">Lue</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="color:var(--slate-500);">Aucune notification pour le moment.</p>
+  {% endif %}
+</div>
+{% endblock %}

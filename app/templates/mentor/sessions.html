@@ -1,0 +1,86 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Gestion des Sessions — KNOWLINK{% endblock %}
+{% block page_title %}Planifier & Animer les Sessions{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="margin-bottom:1.5rem;align-items:start;">
+  <div class="card">
+    <h3 style="margin-bottom:1rem;">Planifier une session</h3>
+    {% if transmissions_acceptees %}
+      <form method="post" action="{{ url_for('mentor.sessions') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="planifier">
+        <div class="form-group">
+          <label class="form-label" for="transmission_id">Apprenant & Compétence</label>
+          <select class="form-control" id="transmission_id" name="transmission_id" required>
+            {% for t in transmissions_acceptees %}
+              <option value="{{ t.id }}">{{ t.apprenant.nom }} — {{ t.competence.nom }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="date_heure">Date & Heure</label>
+            <input class="form-control" id="date_heure" name="date_heure" type="datetime-local" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="duree_min">Durée (min)</label>
+            <input class="form-control" id="duree_min" name="duree_min" type="number" min="15" max="480" value="60" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="type_session">Format</label>
+          <select class="form-control" id="type_session" name="type_session">
+            {% for ts in types_session %}
+              <option value="{{ ts.name }}">{{ ts.value }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="notes_session">Ordre du jour</label>
+          <textarea class="form-control" id="notes_session" name="notes_session" rows="2"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Planifier la session</button>
+      </form>
+    {% else %}
+      <p style="color:var(--slate-500);">Acceptez d'abord une demande de mentorat pour planifier une session.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:1rem;">Mes Sessions ({{ sessions_list|length }})</h3>
+    {% if sessions_list %}
+      <div style="display:flex;flex-direction:column;gap:0.85rem;">
+        {% for s in sessions_list %}
+          <div style="padding:1rem;border:1px solid var(--slate-100);border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <strong>{{ s.transmission.apprenant.nom }}</strong> • {{ s.transmission.competence.nom }}
+              <div style="font-size:0.82rem;color:var(--slate-500);">{{ s.date_heure.strftime('%d/%m/%Y à %H:%M') }} ({{ s.duree_min }} min • {{ s.type_session }})</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <span class="badge {{ 'badge-success' if s.statut == 'TERMINE' else ('badge-violet' if s.statut == 'EN_COURS' else 'badge-warning') }}">{{ s.statut }}</span>
+              {% if s.statut == 'EN_ATTENTE' %}
+                <form method="post" action="{{ url_for('mentor.sessions') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="action" value="demarrer">
+                  <input type="hidden" name="session_id" value="{{ s.id }}">
+                  <button type="submit" class="btn btn-primary btn-sm">Démarrer</button>
+                </form>
+              {% elif s.statut == 'EN_COURS' %}
+                <form method="post" action="{{ url_for('mentor.sessions') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="action" value="terminer">
+                  <input type="hidden" name="session_id" value="{{ s.id }}">
+                  <button type="submit" class="btn btn-success btn-sm">Terminer</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--slate-500);">Aucune session planifiée.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

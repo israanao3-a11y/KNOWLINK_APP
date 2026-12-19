@@ -1,0 +1,61 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Profil Mentor — KNOWLINK{% endblock %}
+{% block page_title %}Profil Mentor & Disponibilités{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-bottom:1rem;">Paramètres Mentor</h3>
+    <form method="post" action="{{ url_for('mentor.profile') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label class="form-label" for="nom">Nom complet</label>
+        <input class="form-control" id="nom" name="nom" value="{{ g.user.nom }}" required>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="niveau_etude">Niveau académique</label>
+          <select class="form-control" id="niveau_etude" name="niveau_etude">
+            {% for n in niveaux %}
+              <option value="{{ n.name }}" {{ 'selected' if g.user.niveau_etude == n.name }}>{{ n.value }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="capacite_max">Capacité max d'apprenants</label>
+          <input class="form-control" id="capacite_max" name="capacite_max" type="number" min="1" max="30" value="{{ g.user.capacite_max }}" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="filiere">Spécialité / Filière</label>
+        <input class="form-control" id="filiere" name="filiere" value="{{ g.user.filiere }}" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="bio">Biographie Mentor</label>
+        <textarea class="form-control" id="bio" name="bio" rows="3">{{ g.user.bio }}</textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="disponibilites">Créneaux disponibles (un par ligne)</label>
+        <textarea class="form-control" id="disponibilites" name="disponibilites" rows="4">{{ dispos_text }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Mettre à jour le profil</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:1rem;">Disponibilités Actuelles</h3>
+    {% if disponibilites %}
+      <div style="display:flex;flex-direction:column;gap:0.65rem;">
+        {% for d in disponibilites %}
+          <div style="padding:0.85rem;border-radius:12px;background:var(--lavender-50);border:1px solid var(--lavender-200);display:flex;align-items:center;gap:0.65rem;">
+            <i data-lucide="clock" style="color:var(--violet-600);width:18px;"></i>
+            <span>{{ d }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--slate-500);">Aucun créneau renseigné.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

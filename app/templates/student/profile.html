@@ -1,0 +1,57 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Mon Profil Étudiant — KNOWLINK{% endblock %}
+{% block page_title %}Mon Profil & Objectifs{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-bottom:1rem;">Informations Académiques</h3>
+    <form method="post" action="{{ url_for('student.profile') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label class="form-label" for="nom">Nom complet</label>
+        <input class="form-control" id="nom" name="nom" value="{{ g.user.nom }}" required>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="niveau_etude">Niveau d'étude</label>
+          <select class="form-control" id="niveau_etude" name="niveau_etude">
+            {% for n in niveaux %}
+              <option value="{{ n.name }}" {{ 'selected' if g.user.niveau_etude == n.name }}>{{ n.value }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="filiere">Filière</label>
+          <input class="form-control" id="filiere" name="filiere" value="{{ g.user.filiere }}" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="bio">Présentation</label>
+        <textarea class="form-control" id="bio" name="bio" rows="3">{{ g.user.bio }}</textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="objectifs">Objectifs d'apprentissage (un par ligne — utilisés par l'IA)</label>
+        <textarea class="form-control" id="objectifs" name="objectifs" rows="4" placeholder="Ex: Maîtriser Flask&#10;Apprendre Scikit-learn">{{ objectifs_text }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:1rem;">Objectifs Actuels</h3>
+    {% if objectifs %}
+      <div style="display:flex;flex-direction:column;gap:0.65rem;">
+        {% for obj in objectifs %}
+          <div style="padding:0.85rem;border-radius:12px;background:var(--lavender-50);border:1px solid var(--lavender-200);display:flex;align-items:center;gap:0.65rem;">
+            <i data-lucide="target" style="color:var(--violet-600);width:18px;"></i>
+            <span>{{ obj }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--slate-500);">Aucun objectif défini. Ajoutez-en à gauche pour améliorer vos recommandations IA.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

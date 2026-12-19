@@ -1,0 +1,61 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Évaluations — KNOWLINK{% endblock %}
+{% block page_title %}Évaluer mes Sessions{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="align-items:start;">
+  <div class="card">
+    <h3 style="margin-bottom:1rem;">Sessions terminées à évaluer</h3>
+    {% if a_evaluer %}
+      <form method="post" action="{{ url_for('student.evaluations') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label class="form-label" for="session_id">Session</label>
+          <select class="form-control" id="session_id" name="session_id" required>
+            {% for s in a_evaluer %}
+              <option value="{{ s.id }}">{{ s.transmission.competence.nom }} — {{ s.transmission.mentor.nom }} ({{ s.date_heure.strftime('%d/%m/%Y') }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="note">Note (1 à 5 étoiles)</label>
+          <select class="form-control" id="note" name="note" required>
+            <option value="5">5 / 5 — Excellent</option>
+            <option value="4">4 / 5 — Très bien</option>
+            <option value="3">3 / 5 — Satisfaisant</option>
+            <option value="2">2 / 5 — Moyen</option>
+            <option value="1">1 / 5 — Insuffisant</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="commentaire">Commentaire</label>
+          <textarea class="form-control" id="commentaire" name="commentaire" rows="3" placeholder="Partagez votre retour sur la séance..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Publier l'évaluation</button>
+      </form>
+    {% else %}
+      <p style="color:var(--slate-500);">Toutes vos sessions terminées ont déjà été évaluées.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:1rem;">Mes évaluations publiées ({{ mes_evaluations|length }})</h3>
+    {% if mes_evaluations %}
+      <div style="display:flex;flex-direction:column;gap:0.85rem;">
+        {% for ev in mes_evaluations %}
+          <div style="padding:0.95rem;border:1px solid var(--slate-100);border-radius:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+              <strong>{{ ev.session.transmission.mentor.nom }}</strong>
+              <span class="badge badge-warning">{{ ev.note }} / 5</span>
+            </div>
+            <div style="font-size:0.82rem;color:var(--violet-600);">{{ ev.session.transmission.competence.nom }}</div>
+            <p style="font-size:0.86rem;color:var(--slate-500);margin-top:0.35rem;">{{ ev.commentaire }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--slate-500);">Aucune évaluation publiée.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

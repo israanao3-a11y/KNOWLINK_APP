@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}KNOWLINK — Espace Personnel{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/knowlink.css') }}">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar">
+      <div>
+        <a href="{{ url_for('public.landing') }}" class="brand">
+          <span class="brand-mark"><i data-lucide="sparkles" style="width:19px;height:19px;"></i></span>
+          <span>KNOWLINK</span>
+        </a>
+
+        <nav class="sidebar-nav">
+          {% if g.user.role == 'etudiant' %}
+            <a href="{{ url_for('student.dashboard') }}" class="sidebar-link {{ 'active' if request.endpoint == 'student.dashboard' }}">
+              <span class="sidebar-link-left"><i data-lucide="layout-dashboard" style="width:18px;height:18px;"></i> Tableau de bord</span>
+            </a>
+            <a href="{{ url_for('student.learning_paths') }}" class="sidebar-link {{ 'active' if request.endpoint == 'student.learning_paths' }}">
+              <span class="sidebar-link-left"><i data-lucide="route" style="width:18px;height:18px;"></i> Mes Parcours</span>
+            </a>
+            <a href="{{ url_for('student.competencies') }}" class="sidebar-link {{ 'active' if request.endpoint == 'student.competencies' }}">
+              <span class="sidebar-link-left"><i data-lucide="award" style="width:18px;height:18px;"></i> Compétences</span>
+            </a>
+            <a href="{{ url_for('recommendations.index') }}" class="sidebar-link {{ 'active' if request.endpoint == 'recommendations.index' }}">
+              <span class="sidebar-link-left"><i data-lucide="cpu" style="width:18px;height:18px;"></i> Recommandations IA</span>
+            </a>
+            <a href="{{ url_for('student.discover_mentors') }}" class="sidebar-link {{ 'active' if request.endpoint == 'student.discover_mentors' }}">
+              <span class="sidebar-link-left"><i data-lucide="users" style="width:18px;height:18px;"></i> Découvrir Mentors</span>
+            </a>
+            <a href="{{ url_for('student.requests_list') }}" class="sidebar-link {{ 'active' if request.endpoint == 'student.requests_list' }}">
+              <span class="sidebar-link-left"><i data-lucide="send" style="width:18px;height:18px;"></i> Demandes</span>
+            </a>
+            <a href="{{ url_for('student.sessions') }}" class="sidebar-link {{ 'active' if request.endpoint == 'student.sessions' }}">
+              <span class="sidebar-link-left"><i data-lucide="calendar" style="width:18px;height:18px;"></i> Sessions</span>
+            </a>
+            <a href="{{ url_for('student.evaluations') }}" class="sidebar-link {{ 'active' if request.endpoint == 'student.evaluations' }}">
+              <span class="sidebar-link-left"><i data-lucide="star" style="width:18px;height:18px;"></i> Évaluations</span>
+            </a>
+            <a href="{{ url_for('student.notifications') }}" class="sidebar-link {{ 'active' if request.endpoint == 'student.notifications' }}">
+              <span class="sidebar-link-left"><i data-lucide="bell" style="width:18px;height:18px;"></i> Notifications</span>
+              {% if g.unread_notifications > 0 %}
+                <span class="badge badge-violet">{{ g.unread_notifications }}</span>
+              {% endif %}
+            </a>
+            <a href="{{ url_for('student.profile') }}" class="sidebar-link {{ 'active' if request.endpoint == 'student.profile' }}">
+              <span class="sidebar-link-left"><i data-lucide="user-cog" style="width:18px;height:18px;"></i> Mon Profil</span>
+            </a>
+          {% elif g.user.role == 'mentor' %}
+            <a href="{{ url_for('mentor.dashboard') }}" class="sidebar-link {{ 'active' if request.endpoint == 'mentor.dashboard' }}">
+              <span class="sidebar-link-left"><i data-lucide="layout-dashboard" style="width:18px;height:18px;"></i> Tableau de bord</span>
+            </a>
+            <a href="{{ url_for('mentor.requests_list') }}" class="sidebar-link {{ 'active' if request.endpoint == 'mentor.requests_list' }}">
+              <span class="sidebar-link-left"><i data-lucide="inbox" style="width:18px;height:18px;"></i> Demandes reçues</span>
+            </a>
+            <a href="{{ url_for('mentor.sessions') }}" class="sidebar-link {{ 'active' if request.endpoint == 'mentor.sessions' }}">
+              <span class="sidebar-link-left"><i data-lucide="video" style="width:18px;height:18px;"></i> Sessions</span>
+            </a>
+            <a href="{{ url_for('mentor.competencies') }}" class="sidebar-link {{ 'active' if request.endpoint == 'mentor.competencies' }}">
+              <span class="sidebar-link-left"><i data-lucide="award" style="width:18px;height:18px;"></i> Mes Compétences</span>
+            </a>
+            <a href="{{ url_for('mentor.evaluations') }}" class="sidebar-link {{ 'active' if request.endpoint == 'mentor.evaluations' }}">
+              <span class="sidebar-link-left"><i data-lucide="star" style="width:18px;height:18px;"></i> Réputation & Avis</span>
+            </a>
+            <a href="{{ url_for('mentor.notifications') }}" class="sidebar-link {{ 'active' if request.endpoint == 'mentor.notifications' }}">
+              <span class="sidebar-link-left"><i data-lucide="bell" style="width:18px;height:18px;"></i> Notifications</span>
+              {% if g.unread_notifications > 0 %}
+                <span class="badge badge-violet">{{ g.unread_notifications }}</span>
+              {% endif %}
+            </a>
+            <a href="{{ url_for('mentor.profile') }}" class="sidebar-link {{ 'active' if request.endpoint == 'mentor.profile' }}">
+              <span class="sidebar-link-left"><i data-lucide="user-cog" style="width:18px;height:18px;"></i> Profil & Dispos</span>
+            </a>
+          {% elif g.user.role == 'administrateur' %}
+            <a href="{{ url_for('admin.dashboard') }}" class="sidebar-link {{ 'active' if request.endpoint == 'admin.dashboard' }}">
+              <span class="sidebar-link-left"><i data-lucide="shield" style="width:18px;height:18px;"></i> Administration</span>
+            </a>
+            <a href="{{ url_for('admin.users') }}" class="sidebar-link {{ 'active' if request.endpoint == 'admin.users' }}">
+              <span class="sidebar-link-left"><i data-lucide="users" style="width:18px;height:18px;"></i> Utilisateurs</span>
+            </a>
+            <a href="{{ url_for('admin.validate_competencies') }}" class="sidebar-link {{ 'active' if request.endpoint == 'admin.validate_competencies' }}">
+              <span class="sidebar-link-left"><i data-lucide="check-circle-2" style="width:18px;height:18px;"></i> Validation Compétences</span>
+            </a>
+            <a href="{{ url_for('admin.moderation') }}" class="sidebar-link {{ 'active' if request.endpoint == 'admin.moderation' }}">
+              <span class="sidebar-link-left"><i data-lucide="flag" style="width:18px;height:18px;"></i> Modération</span>
+            </a>
+            <a href="{{ url_for('admin.monitoring') }}" class="sidebar-link {{ 'active' if request.endpoint == 'admin.monitoring' }}">
+              <span class="sidebar-link-left"><i data-lucide="activity" style="width:18px;height:18px;"></i> Supervision</span>
+            </a>
+          {% endif %}
+        </nav>
+      </div>
+
+      <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:1rem;">
+        <div style="padding:0 0.5rem 0.75rem;">
+          <div style="font-weight:600;font-size:0.9rem;color:#fff;">{{ g.user.nom }}</div>
+          <div style="font-size:0.78rem;color:#94a3b8;text-transform:capitalize;">{{ g.user.role }}</div>
+        </div>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline btn-sm" style="width:100%;background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.15);">
+            <i data-lucide="log-out" style="width:15px;height:15px;"></i> Déconnexion
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:0.85rem;">
+          <button type="button" id="sidebar-toggle" class="btn btn-outline btn-sm" style="display:inline-flex;">
+            <i data-lucide="menu" style="width:18px;height:18px;"></i>
+          </button>
+          <h2 style="font-size:1.15rem;">{% block page_title %}Tableau de bord{% endblock %}</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.85rem;">
+          <span class="badge badge-violet" style="text-transform:capitalize;">{{ g.user.role }}</span>
+          <a href="{{ url_for('public.landing') }}" class="btn btn-outline btn-sm">Site public</a>
+        </div>
+      </header>
+
+      <main class="page-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-stack">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                  <span>{{ message }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/knowlink.js') }}"></script>
+  {% block scripts_extra %}{% endblock %}
+</body>
+</html>

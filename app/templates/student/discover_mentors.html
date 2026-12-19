@@ -1,0 +1,47 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Découvrir les Mentors — KNOWLINK{% endblock %}
+{% block page_title %}Découvrir les Mentors{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:1.5rem;">
+  <form method="get" action="{{ url_for('student.discover_mentors') }}" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+    <select class="form-control" name="competence" style="max-width:340px;">
+      <option value="">Toutes les compétences</option>
+      {% for c in competences %}
+        <option value="{{ c.nom }}" {{ 'selected' if filtre_comp == c.nom }}>{{ c.nom }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Filtrer</button>
+    {% if filtre_comp %}
+      <a href="{{ url_for('student.discover_mentors') }}" class="btn btn-outline btn-sm">Réinitialiser</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="grid-3">
+  {% for item in mentors_data %}
+    <div class="card card-hover" style="display:flex;flex-direction:column;justify-content:space-between;">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+          <span class="badge badge-navy">{{ item.record.filiere }}</span>
+          <span class="badge badge-warning">{{ "%.1f"|format(item.record.note_moyenne) }}/5</span>
+        </div>
+        <h3 style="margin-bottom:0.35rem;">{{ item.record.nom }}</h3>
+        <p style="font-size:0.86rem;color:var(--slate-500);margin-bottom:0.85rem;">{{ item.record.bio }}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-bottom:0.85rem;">
+          {% for cm in item.record.competences_maitrisees %}
+            <span class="badge badge-violet">{{ cm.competence.nom }} ({{ cm.niveau }})</span>
+          {% endfor %}
+        </div>
+        <div style="font-size:0.8rem;color:var(--slate-500);margin-bottom:1rem;">
+          Capacité : {{ item.actifs }}/{{ item.record.capacite_max }} apprenants
+          {% if item.disponibilites %}
+            <br>Dispos : {{ item.disponibilites|join(', ') }}
+          {% endif %}
+        </div>
+      </div>
+      <a href="{{ url_for('student.requests_list') }}?mentor_id={{ item.record.id }}" class="btn btn-primary btn-sm" style="width:100%;">Envoyer une demande</a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

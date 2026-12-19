@@ -1,0 +1,45 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Supervision — KNOWLINK{% endblock %}
+{% block page_title %}Supervision des Activités{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="margin-bottom:1.5rem;">
+  <div class="card">
+    <h3 style="margin-bottom:1rem;">Transmissions Récentes ({{ transmissions|length }})</h3>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Apprenant</th><th>Mentor</th><th>Compétence</th><th>Statut</th></tr></thead>
+        <tbody>
+          {% for t in transmissions %}
+          <tr>
+            <td>{{ t.apprenant.nom }}</td>
+            <td>{{ t.mentor.nom }}</td>
+            <td>{{ t.competence.nom }}</td>
+            <td><span class="badge badge-violet">{{ t.statut }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:1rem;">Sessions Récentes ({{ sessions|length }})</h3>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Date</th><th>Compétence</th><th>Type</th><th>Statut</th></tr></thead>
+        <tbody>
+          {% for s in sessions %}
+          <tr>
+            <td>{{ s.date_heure.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td>{{ s.transmission.competence.nom }}</td>
+            <td>{{ s.type_session }}</td>
+            <td><span class="badge badge-navy">{{ s.statut }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

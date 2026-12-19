@@ -1,0 +1,49 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Gestion des Utilisateurs — KNOWLINK{% endblock %}
+{% block page_title %}Gestion des Utilisateurs{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h3 style="margin-bottom:1rem;">Utilisateurs inscrits ({{ utilisateurs|length }})</h3>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nom</th>
+          <th>Email</th>
+          <th>Rôle</th>
+          <th>Filière / Niveau</th>
+          <th>Statut</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in utilisateurs %}
+        <tr>
+          <td>#{{ u.id }}</td>
+          <td><strong>{{ u.nom }}</strong></td>
+          <td>{{ u.email }}</td>
+          <td><span class="badge badge-violet" style="text-transform:capitalize;">{{ u.role }}</span></td>
+          <td>{{ u.filiere }} ({{ u.niveau_etude }})</td>
+          <td>
+            <span class="badge {{ 'badge-success' if u.actif else 'badge-danger' }}">{{ 'Actif' if u.actif else 'Suspendu' }}</span>
+          </td>
+          <td>
+            {% if u.id != g.user.id %}
+              <form method="post" action="{{ url_for('admin.users') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="user_id" value="{{ u.id }}">
+                <button type="submit" class="btn btn-outline btn-sm">{{ 'Suspendre' if u.actif else 'Réactiver' }}</button>
+              </form>
+            {% else %}
+              <span style="font-size:0.8rem;color:var(--slate-400);">Compte courant</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Demandes reçues — KNOWLINK{% endblock %}
+{% block page_title %}Demandes de Mentorat Reçues{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h3 style="margin-bottom:1rem;">Liste des demandes ({{ demandes|length }})</h3>
+  {% if demandes %}
+    <div style="display:flex;flex-direction:column;gap:0.9rem;">
+      {% for d in demandes %}
+        <div style="padding:1.1rem;border:1px solid var(--slate-100);border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+          <div>
+            <div style="display:flex;align-items:center;gap:0.65rem;">
+              <strong>{{ d.apprenant.nom }}</strong>
+              <span class="badge {{ 'badge-success' if d.statut == 'ACCEPTEE' else ('badge-danger' if d.statut == 'REFUSEE' else 'badge-warning') }}">{{ d.statut }}</span>
+            </div>
+            <div style="font-size:0.86rem;color:var(--violet-600);font-weight:600;margin-top:0.2rem;">{{ d.competence.nom }}</div>
+            {% if d.message_demande %}
+              <p style="font-size:0.85rem;color:var(--slate-500);margin-top:0.35rem;">« {{ d.message_demande }} »</p>
+            {% endif %}
+          </div>
+          {% if d.statut == 'EN_ATTENTE' %}
+            <div style="display:flex;gap:0.5rem;">
+              <form method="post" action="{{ url_for('mentor.requests_list') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="transmission_id" value="{{ d.id }}">
+                <input type="hidden" name="decision" value="accepter">
+                <button type="submit" class="btn btn-success btn-sm">Accepter</button>
+              </form>
+              <form method="post" action="{{ url_for('mentor.requests_list') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="transmission_id" value="{{ d.id }}">
+                <input type="hidden" name="decision" value="refuser">
+                <button type="submit" class="btn btn-danger btn-sm">Refuser</button>
+              </form>
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="color:var(--slate-500);">Aucune demande reçue pour le moment.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Tableau de bord Mentor — KNOWLINK{% endblock %}
+{% block page_title %}Tableau de bord Mentor{% endblock %}
+
+{% block content %}
+<div class="card" style="background:linear-gradient(135deg, var(--navy-900), var(--violet-700));color:#fff;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.5rem;">
+  <div>
+    <span class="badge" style="background:rgba(255,255,255,0.16);color:#fff;margin-bottom:0.65rem;">Mentor {{ g.user.niveau_etude }} • {{ g.user.filiere }}</span>
+    <h1 style="color:#fff;font-size:1.75rem;margin-bottom:0.35rem;">Bonjour, {{ g.user.nom }}</h1>
+    <p style="color:#ddd6fe;font-size:0.94rem;">Gérez vos apprenants, planifiez vos séances et suivez votre réputation académique.</p>
+  </div>
+  <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+    <a href="{{ url_for('mentor.requests_list') }}" class="btn btn-primary" style="background:#fff;color:var(--violet-700);">
+      Demandes ({{ demandes_attente|length }})
+    </a>
+    <a href="{{ url_for('mentor.sessions') }}" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.35);background:transparent;">
+      Planifier une session
+    </a>
+  </div>
+</div>
+
+<div class="grid-4" style="margin-bottom:1.5rem;">
+  <div class="card kpi-card">
+    <div>
+      <div class="kpi-value">{{ apprenants_actifs }}/{{ g.user.capacite_max }}</div>
+      <div class="kpi-label">Apprenants actifs</div>
+    </div>
+    <div class="kpi-icon"><i data-lucide="users"></i></div>
+  </div>
+  <div class="card kpi-card">
+    <div>
+      <div class="kpi-value">{{ demandes_attente|length }}</div>
+      <div class="kpi-label">Demandes en attente</div>
+    </div>
+    <div class="kpi-icon"><i data-lucide="inbox"></i></div>
+  </div>
+  <div class="card kpi-card">
+    <div>
+      <div class="kpi-value">{{ "%.1f"|format(g.user.note_moyenne) }}/5</div>
+      <div class="kpi-label">Note moyenne ({{ evals_count }} avis)</div>
+    </div>
+    <div class="kpi-icon"><i data-lucide="star"></i></div>
+  </div>
+  <div class="card kpi-card">
+    <div>
+      <div class="kpi-value">{{ competences_count }}</div>
+      <div class="kpi-label">Compétences enseignées</div>
+    </div>
+    <div class="kpi-icon"><i data-lucide="award"></i></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h3>Prochaines Sessions</h3>
+      <a href="{{ url_for('mentor.sessions') }}" style="font-size:0.85rem;color:var(--violet-600);font-weight:600;">Gérer</a>
+    </div>
+    {% if sessions_a_venir %}
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        {% for s in sessions_a_venir %}
+          <div style="padding:0.85rem;border-radius:12px;background:var(--slate-50);display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-weight:600;">{{ s.transmission.competence.nom }}</div>
+              <div style="font-size:0.82rem;color:var(--slate-500);">{{ s.date_heure.strftime('%d/%m/%Y à %H:%M') }} • {{ s.transmission.apprenant.nom }}</div>
+            </div>
+            <span class="badge badge-violet">{{ s.statut }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--slate-500);">Aucune session à venir.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h3>Notifications Récentes</h3>
+      <a href="{{ url_for('mentor.notifications') }}" style="font-size:0.85rem;color:var(--violet-600);font-weight:600;">Toutes</a>
+    </div>
+    {% if notifications %}
+      <div style="display:flex;flex-direction:column;gap:0.65rem;">
+        {% for n in notifications %}
+          <div style="padding:0.75rem;border-radius:10px;border:1px solid var(--slate-100);background:{{ '#f5f3ff' if not n.lue else '#fff' }};font-size:0.88rem;">
+            <div>{{ n.message }}</div>
+            <div style="font-size:0.75rem;color:var(--slate-400);margin-top:0.2rem;">{{ n.date_creation.strftime('%d/%m/%Y %H:%M') }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--slate-500);">Aucune notification.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Réputation & Évaluations — KNOWLINK{% endblock %}
+{% block page_title %}Évaluations & Réputation{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="margin-bottom:1.5rem;">
+  <div class="card">
+    <span class="badge badge-warning" style="margin-bottom:0.65rem;">Score de Réputation</span>
+    <div style="font-size:2.6rem;font-weight:800;color:var(--navy-900);">{{ "%.2f"|format(g.user.note_moyenne) }} / 5</div>
+    <p style="color:var(--slate-500);font-size:0.9rem;">Calculé automatiquement à partir de {{ evaluations|length }} évaluation(s) vérifiée(s).</p>
+  </div>
+  <div class="card" style="height:220px;">
+    <canvas id="mentorRatingsChart"></canvas>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin-bottom:1rem;">Avis des Étudiants</h3>
+  {% if evaluations %}
+    <div style="display:flex;flex-direction:column;gap:0.85rem;">
+      {% for ev in evaluations %}
+        <div style="padding:1rem;border:1px solid var(--slate-100);border-radius:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>{{ ev.auteur.nom }}</strong>
+            <span class="badge badge-warning">{{ ev.note }} / 5</span>
+          </div>
+          <div style="font-size:0.82rem;color:var(--violet-600);">{{ ev.session.transmission.competence.nom }} • {{ ev.date.strftime('%d/%m/%Y') }}</div>
+          <p style="font-size:0.9rem;color:var(--navy-700);margin-top:0.4rem;">{{ ev.commentaire }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="color:var(--slate-500);">Aucune évaluation reçue pour le moment.</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+const rCtx = document.getElementById('mentorRatingsChart');
+if (rCtx) {
+  new Chart(rCtx, {
+    type: 'bar',
+    data: {
+      labels: ['1 ★', '2 ★', '3 ★', '4 ★', '5 ★'],
+      datasets: [{
+        label: 'Nombre d\'avis',
+        data: [{{ distribution[1] }}, {{ distribution[2] }}, {{ distribution[3] }}, {{ distribution[4] }}, {{ distribution[5] }}],
+        backgroundColor: '#7c3aed',
+        borderRadius: 6
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+  });
+}
+</script>
+{% endblock %}

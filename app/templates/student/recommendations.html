@@ -1,0 +1,54 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Recommandations IA — KNOWLINK{% endblock %}
+{% block page_title %}Moteur de Recommandation Intelligent{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="margin-bottom:1.5rem;align-items:center;">
+  <div class="card">
+    <span class="badge badge-violet" style="margin-bottom:0.65rem;">Polymorphisme UML : MoteurRecommandation</span>
+    <h3 style="margin-bottom:0.5rem;">Choisissez votre stratégie de recommandation</h3>
+    <p style="font-size:0.88rem;color:var(--slate-500);margin-bottom:1rem;">
+      Le système instancie dynamiquement <code>RecommandationCompetences</code> ou <code>RecommandationReputation</code> via l'interface abstraite commune.
+    </p>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+      <a href="{{ url_for('recommendations.index', strategie='competences') }}" class="btn {{ 'btn-primary' if strategie == 'competences' else 'btn-outline' }} btn-sm">
+        Stratégie Compétences & Objectifs
+      </a>
+      <a href="{{ url_for('recommendations.index', strategie='reputation') }}" class="btn {{ 'btn-primary' if strategie == 'reputation' else 'btn-outline' }} btn-sm">
+        Stratégie Réputation & Avis
+      </a>
+    </div>
+  </div>
+  <div class="glass-card" style="padding:0.75rem;text-align:center;">
+    <img src="{{ url_for('static', filename='images/ai-recommendation-3d.jpg') }}" alt="IA Recommandation 3D" style="max-height:200px;width:100%;object-fit:cover;border-radius:14px;">
+  </div>
+</div>
+
+{% if resultats %}
+  <div class="grid-3">
+    {% for mentor, score, m_rec in resultats %}
+      <div class="card card-hover" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+            <span class="badge badge-success">Score : {{ score }}%</span>
+            <span class="badge badge-warning">{{ "%.1f"|format(mentor.note_moyenne) }}/5 ({{ mentor.nb_evaluations }} avis)</span>
+          </div>
+          <h3>{{ mentor.nom }}</h3>
+          <div style="font-size:0.82rem;color:var(--slate-500);margin-bottom:0.75rem;">{{ mentor.niveau.value }} • {{ mentor.filiere }}</div>
+          <p style="font-size:0.86rem;color:var(--navy-700);margin-bottom:0.85rem;">{{ m_rec.bio }}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-bottom:1rem;">
+            {% for cm in mentor.competences_maitrisees %}
+              <span class="badge badge-violet">{{ cm.competence.nom }} ({{ cm.niveau.label }})</span>
+            {% endfor %}
+          </div>
+        </div>
+        <a href="{{ url_for('student.requests_list') }}?mentor_id={{ mentor.id }}" class="btn btn-primary btn-sm" style="width:100%;">Demander un mentorat</a>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">
+    <p style="color:var(--slate-500);">Aucun mentor recommandé pour cette stratégie actuellement. Complétez vos objectifs ou parcours !</p>
+  </div>
+{% endif %}
+{% endblock %}

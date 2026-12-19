@@ -1,0 +1,58 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Demandes de Mentorat — KNOWLINK{% endblock %}
+{% block page_title %}Mes Demandes de Mentorat{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="align-items:start;">
+  <div class="card">
+    <h3 style="margin-bottom:1rem;">Envoyer une demande</h3>
+    <form method="post" action="{{ url_for('student.requests_list') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label class="form-label" for="mentor_id">Mentor</label>
+        <select class="form-control" id="mentor_id" name="mentor_id" required>
+          {% set selected_mentor = request.args.get('mentor_id', '') %}
+          {% for m in mentors %}
+            <option value="{{ m.id }}" {{ 'selected' if selected_mentor == (m.id|string) }}>{{ m.nom }} ({{ m.filiere }} — {{ "%.1f"|format(m.note_moyenne) }}/5)</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="competence_id">Compétence souhaitée</label>
+        <select class="form-control" id="competence_id" name="competence_id" required>
+          {% for c in competences %}
+            <option value="{{ c.id }}">{{ c.nom }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="message">Message de motivation</label>
+        <textarea class="form-control" id="message" name="message" rows="3" placeholder="Expliquez vos besoins et disponibilités..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Envoyer la demande</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:1rem;">Suivi des demandes ({{ demandes|length }})</h3>
+    {% if demandes %}
+      <div style="display:flex;flex-direction:column;gap:0.85rem;">
+        {% for d in demandes %}
+          <div style="padding:1rem;border:1px solid var(--slate-100);border-radius:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+              <strong>{{ d.mentor.nom }}</strong>
+              <span class="badge {{ 'badge-success' if d.statut == 'ACCEPTEE' else ('badge-danger' if d.statut == 'REFUSEE' else 'badge-warning') }}">{{ d.statut }}</span>
+            </div>
+            <div style="font-size:0.85rem;color:var(--violet-600);font-weight:600;">{{ d.competence.nom }}</div>
+            {% if d.message_demande %}
+              <p style="font-size:0.84rem;color:var(--slate-500);margin-top:0.35rem;">{{ d.message_demande }}</p>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--slate-500);">Aucune demande envoyée.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

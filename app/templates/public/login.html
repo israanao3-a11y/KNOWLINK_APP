@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Connexion — KNOWLINK{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:920px;">
+    <div class="grid-2" style="align-items:stretch;">
+      <div class="card">
+        <span class="badge badge-violet" style="margin-bottom:0.75rem;">Espace Membre</span>
+        <h1 style="font-size:1.85rem;margin-bottom:0.4rem;">Connexion</h1>
+        <p style="color:var(--slate-500);margin-bottom:1.5rem;">Accédez à votre tableau de bord Étudiant, Mentor ou Administrateur.</p>
+
+        <form method="post" action="{{ url_for('auth.login') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="form-group">
+            <label class="form-label" for="email">Adresse email</label>
+            <input class="form-control" id="email" name="email" type="email" required placeholder="exemple@knowlink.ma">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mot_de_passe">Mot de passe</label>
+            <input class="form-control" id="mot_de_passe" name="mot_de_passe" type="password" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Se connecter</button>
+        </form>
+
+        <p style="text-align:center;margin-top:1.25rem;font-size:0.9rem;color:var(--slate-500);">
+          Pas encore de compte ? <a href="{{ url_for('auth.register') }}" style="color:var(--violet-600);font-weight:600;">S'inscrire</a>
+        </p>
+      </div>
+
+      <div class="card" style="background:linear-gradient(160deg, var(--navy-900), var(--violet-700));color:#fff;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <span class="badge" style="background:rgba(255,255,255,0.16);color:#fff;margin-bottom:0.85rem;">Comptes de Démonstration</span>
+          <h3 style="color:#fff;margin-bottom:0.5rem;">Accès rapide pour l'évaluation</h3>
+          <p style="font-size:0.88rem;color:#ddd6fe;margin-bottom:1.25rem;">Cliquez sur un profil pour pré-remplir le formulaire de connexion.</p>
+          <div style="display:flex;flex-direction:column;gap:0.65rem;">
+            <button type="button" class="btn btn-outline btn-sm" style="justify-content:space-between;background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.2);" onclick="fillDemo('youssef@knowlink.ma','Etudiant123!')">
+              <span><strong>Étudiant</strong> — Youssef El Aouni</span>
+              <span>youssef@knowlink.ma</span>
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" style="justify-content:space-between;background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.2);" onclick="fillDemo('nadia@knowlink.ma','Mentor123!')">
+              <span><strong>Mentor</strong> — Nadia Chraibi</span>
+              <span>nadia@knowlink.ma</span>
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" style="justify-content:space-between;background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.2);" onclick="fillDemo('admin@knowlink.ma','Admin123!')">
+              <span><strong>Admin</strong> — Pr. Manar Kassou</span>
+              <span>admin@knowlink.ma</span>
+            </button>
+          </div>
+        </div>
+        <div style="font-size:0.8rem;color:#c4b5fd;margin-top:1.5rem;">
+          Mots de passe hachés sécurisés (Werkzeug PBKDF2-SHA256) • RBAC strict par rôle.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+function fillDemo(email, pwd) {
+  document.getElementById('email').value = email;
+  document.getElementById('mot_de_passe').value = pwd;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}À propos — KNOWLINK{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="grid-2" style="align-items:center;gap:3rem;">
+      <div>
+        <span class="badge badge-violet" style="margin-bottom:0.85rem;">À propos du projet</span>
+        <h1 style="font-size:2.3rem;margin-bottom:1rem;">Connect. Learn. Share. Grow.</h1>
+        <p style="color:var(--navy-700);margin-bottom:1rem;">
+          KNOWLINK est une plateforme académique de mentorat par les pairs et de transmission de connaissances développée dans le cadre du module <strong>Python Avancé (IA S3)</strong> à l'EST Tétouan (Université Abdelmalek Essaâdi).
+        </p>
+        <p style="color:var(--slate-500);margin-bottom:1.5rem;">
+          L'application démontre une intégration rigoureuse entre la modélisation UML (15 classes métier, héritage, composition, abstraction et polymorphisme), la persistance SQLite via SQLAlchemy et une interface web Flask moderne.
+        </p>
+        <div class="grid-2">
+          <div class="card">
+            <h4 style="margin-bottom:0.35rem;">15 Classes UML</h4>
+            <p style="font-size:0.85rem;color:var(--slate-500);">Architecture fidèle au diagramme de classes et aux cas d'utilisation.</p>
+          </div>
+          <div class="card">
+            <h4 style="margin-bottom:0.35rem;">3 Rôles Actifs</h4>
+            <p style="font-size:0.85rem;color:var(--slate-500);">Étudiant, Mentor (héritant d'Étudiant) et Administrateur.</p>
+          </div>
+        </div>
+      </div>
+      <div class="glass-card" style="padding:1rem;">
+        <img src="{{ url_for('static', filename='images/knowledge-community-3d.jpg') }}" alt="Communauté académique KNOWLINK" style="width:100%;border-radius:16px;display:block;">
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

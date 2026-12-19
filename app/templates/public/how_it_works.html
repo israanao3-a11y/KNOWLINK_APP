@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Comment ça marche — KNOWLINK{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="badge badge-violet" style="margin-bottom:0.75rem;">Processus en 4 étapes</span>
+      <h1>Comment fonctionne KNOWLINK ?</h1>
+      <p>De la définition de vos objectifs jusqu'à la validation de vos compétences et l'évaluation des séances.</p>
+    </div>
+
+    <div class="grid-4">
+      <div class="card card-hover">
+        <span class="badge badge-violet" style="margin-bottom:0.8rem;">Étape 1</span>
+        <h3 style="margin-bottom:0.5rem;">Définissez vos objectifs</h3>
+        <p style="font-size:0.9rem;color:var(--slate-500);">Créez votre profil étudiant, ajoutez vos objectifs et construisez vos parcours d'apprentissage par étapes.</p>
+      </div>
+      <div class="card card-hover">
+        <span class="badge badge-violet" style="margin-bottom:0.8rem;">Étape 2</span>
+        <h3 style="margin-bottom:0.5rem;">Recevez des recommandations</h3>
+        <p style="font-size:0.9rem;color:var(--slate-500);">Notre moteur IA compare vos cibles aux compétences validées et à la réputation des mentors.</p>
+      </div>
+      <div class="card card-hover">
+        <span class="badge badge-violet" style="margin-bottom:0.8rem;">Étape 3</span>
+        <h3 style="margin-bottom:0.5rem;">Planifiez vos sessions</h3>
+        <p style="font-size:0.9rem;color:var(--slate-500);">Envoyez une demande de mentorat. Une fois acceptée, le mentor planifie et anime la session.</p>
+      </div>
+      <div class="card card-hover">
+        <span class="badge badge-violet" style="margin-bottom:0.8rem;">Étape 4</span>
+        <h3 style="margin-bottom:0.5rem;">Évaluez & progressez</h3>
+        <p style="font-size:0.9rem;color:var(--slate-500);">Notez la session terminée, validez vos étapes de parcours et faites certifier vos compétences.</p>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:3rem;">
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Commencer maintenant</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

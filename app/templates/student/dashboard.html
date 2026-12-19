@@ -1,0 +1,174 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Tableau de bord Étudiant — KNOWLINK{% endblock %}
+{% block page_title %}Tableau de bord Étudiant{% endblock %}
+
+{% block content %}
+<div class="card" style="background:linear-gradient(135deg, var(--navy-900), var(--violet-700));color:#fff;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.5rem;">
+  <div>
+    <span class="badge" style="background:rgba(255,255,255,0.16);color:#fff;margin-bottom:0.65rem;">{{ g.user.niveau_etude }} • {{ g.user.filiere }}</span>
+    <h1 style="color:#fff;font-size:1.75rem;margin-bottom:0.35rem;">Bonjour, {{ g.user.nom }}</h1>
+    <p style="color:#ddd6fe;font-size:0.94rem;">Suivez votre progression, explorez vos parcours et collaborez avec vos mentors.</p>
+  </div>
+  <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+    <a href="{{ url_for('recommendations.index') }}" class="btn btn-primary" style="background:#fff;color:var(--violet-700);">
+      <i data-lucide="cpu" style="width:17px;"></i> Mentors Recommandés
+    </a>
+    <a href="{{ url_for('student.learning_paths') }}" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.35);background:transparent;">
+      + Nouveau Parcours
+    </a>
+  </div>
+</div>
+
+<div class="grid-4" style="margin-bottom:1.5rem;">
+  <div class="card kpi-card">
+    <div>
+      <div class="kpi-value">{{ avg_progress }}%</div>
+      <div class="kpi-label">Progression moyenne</div>
+    </div>
+    <div class="kpi-icon"><i data-lucide="trending-up"></i></div>
+  </div>
+  <div class="card kpi-card">
+    <div>
+      <div class="kpi-value">{{ parcours_data|length }}</div>
+      <div class="kpi-label">Parcours actifs</div>
+    </div>
+    <div class="kpi-icon"><i data-lucide="route"></i></div>
+  </div>
+  <div class="card kpi-card">
+    <div>
+      <div class="kpi-value">{{ competences_count }}</div>
+      <div class="kpi-label">Compétences suivies</div>
+    </div>
+    <div class="kpi-icon"><i data-lucide="award"></i></div>
+  </div>
+  <div class="card kpi-card">
+    <div>
+      <div class="kpi-value">{{ sessions_a_venir|length }}</div>
+      <div class="kpi-label">Sessions à venir</div>
+    </div>
+    <div class="kpi-icon"><i data-lucide="calendar"></i></div>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:1.5rem;">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h3>Parcours d'apprentissage</h3>
+      <a href="{{ url_for('student.learning_paths') }}" style="font-size:0.85rem;color:var(--violet-600);font-weight:600;">Tout voir</a>
+    </div>
+    {% if parcours_data %}
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        {% for item in parcours_data %}
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:0.35rem;font-size:0.9rem;">
+              <strong>{{ item.record.titre }}</strong>
+              <span class="badge badge-violet">{{ item.done }}/{{ item.total }} étapes ({{ item.pct }}%)</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:{{ item.pct }}%;"></div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      <div style="margin-top:1.5rem;height:180px;">
+        <canvas id="studentProgressChart"></canvas>
+      </div>
+    {% else %}
+      <p style="color:var(--slate-500);">Aucun parcours créé pour le moment.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h3>Mentors Recommandés (IA)</h3>
+      <a href="{{ url_for('recommendations.index') }}" style="font-size:0.85rem;color:var(--violet-600);font-weight:600;">Comparer stratégies</a>
+    </div>
+    {% if recommandations %}
+      <div style="display:flex;flex-direction:column;gap:0.85rem;">
+        {% for mentor, score, m_rec in recommandations %}
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.85rem;border:1px solid var(--slate-100);border-radius:12px;">
+            <div>
+              <div style="font-weight:700;">{{ mentor.nom }}</div>
+              <div style="font-size:0.82rem;color:var(--slate-500);">{{ mentor.filiere }} • Note {{ "%.1f"|format(mentor.note_moyenne) }}/5</div>
+            </div>
+            <span class="badge badge-success">{{ score }}% match</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--slate-500);">Ajoutez des objectifs pour obtenir des recommandations ciblées.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h3>Prochaines Sessions</h3>
+      <a href="{{ url_for('student.sessions') }}" style="font-size:0.85rem;color:var(--violet-600);font-weight:600;">Gérer</a>
+    </div>
+    {% if sessions_a_venir %}
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        {% for s in sessions_a_venir %}
+          <div style="padding:0.85rem;border-radius:12px;background:var(--slate-50);display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-weight:600;">{{ s.transmission.competence.nom }}</div>
+              <div style="font-size:0.82rem;color:var(--slate-500);">{{ s.date_heure.strftime('%d/%m/%Y à %H:%M') }} • {{ s.duree_min }} min • Mentor : {{ s.transmission.mentor.nom }}</div>
+            </div>
+            <span class="badge badge-violet">{{ s.type_session }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--slate-500);">Aucune session planifiée pour le moment.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h3>Notifications Récentes</h3>
+      <a href="{{ url_for('student.notifications') }}" style="font-size:0.85rem;color:var(--violet-600);font-weight:600;">Toutes</a>
+    </div>
+    {% if notifications %}
+      <div style="display:flex;flex-direction:column;gap:0.65rem;">
+        {% for n in notifications %}
+          <div style="padding:0.75rem;border-radius:10px;border:1px solid var(--slate-100);background:{{ '#f5f3ff' if not n.lue else '#fff' }};font-size:0.88rem;">
+            <div>{{ n.message }}</div>
+            <div style="font-size:0.75rem;color:var(--slate-400);margin-top:0.25rem;">{{ n.date_creation.strftime('%d/%m/%Y %H:%M') }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--slate-500);">Aucune notification.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+{% if parcours_data %}
+<script>
+const ctx = document.getElementById('studentProgressChart');
+if (ctx) {
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: [{% for p in parcours_data %}"{{ p.record.titre[:22] }}",{% endfor %}],
+      datasets: [{
+        label: 'Progression (%)',
+        data: [{% for p in parcours_data %}{{ p.pct }},{% endfor %}],
+        backgroundColor: '#6d28d9',
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { y: { beginAtZero: true, max: 100 } },
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+</script>
+{% endif %}
+{% endblock %}

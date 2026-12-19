@@ -1,0 +1,83 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Parcours d'apprentissage — KNOWLINK{% endblock %}
+{% block page_title %}Mes Parcours d'Apprentissage{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="margin-bottom:1.5rem;align-items:center;">
+  <div class="card">
+    <h3 style="margin-bottom:1rem;">Créer un nouveau parcours</h3>
+    <form method="post" action="{{ url_for('student.learning_paths') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="creer">
+      <div class="form-group">
+        <label class="form-label" for="titre">Titre du parcours</label>
+        <input class="form-control" id="titre" name="titre" required placeholder="Ex: Maîtriser l'IA avec Python">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="competence_id">Première étape (Compétence cible — multiplicité 1..*)</label>
+        <select class="form-control" id="competence_id" name="competence_id" required>
+          {% for c in competences %}
+            <option value="{{ c.id }}">{{ c.nom }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Créer le parcours</button>
+    </form>
+  </div>
+  <div class="glass-card" style="padding:0.85rem;text-align:center;">
+    <img src="{{ url_for('static', filename='images/learning-path-3d.jpg') }}" alt="Parcours d'apprentissage 3D" style="max-height:240px;width:100%;object-fit:cover;border-radius:14px;">
+  </div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:1.25rem;">
+  {% for item in parcours_list %}
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;">
+        <div>
+          <h3>{{ item.record.titre }}</h3>
+          <span class="badge {{ 'badge-success' if item.record.statut == 'TERMINE' else 'badge-violet' }}">{{ item.record.statut }}</span>
+        </div>
+        <div style="min-width:200px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:0.3rem;">
+            <span>Progression</span>
+            <strong>{{ item.pct }}% ({{ item.done }}/{{ item.total }})</strong>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:{{ item.pct }}%;"></div></div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:0.6rem;margin-bottom:1rem;">
+        {% for etape in item.record.etapes %}
+          <div style="padding:0.75rem 1rem;border-radius:10px;background:var(--slate-50);display:flex;justify-content:space-between;align-items:center;">
+            <span><strong>Étape {{ etape.ordre }} :</strong> {{ etape.competence.nom }}</span>
+            {% if etape.validee %}
+              <span class="badge badge-success">Atteinte</span>
+            {% else %}
+              <form method="post" action="{{ url_for('student.learning_paths') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="valider_etape">
+                <input type="hidden" name="etape_id" value="{{ etape.id }}">
+                <button type="submit" class="btn btn-success btn-sm">Valider l'étape</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <form method="post" action="{{ url_for('student.learning_paths') }}" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="ajouter_etape">
+        <input type="hidden" name="parcours_id" value="{{ item.record.id }}">
+        <select class="form-control" name="competence_id" style="max-width:320px;">
+          {% for c in competences %}
+            <option value="{{ c.id }}">{{ c.nom }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-outline btn-sm">+ Ajouter une étape</button>
+      </form>
+    </div>
+  {% else %}
+    <div class="card"><p style="color:var(--slate-500);">Aucun parcours créé.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}
